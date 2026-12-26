@@ -36,13 +36,13 @@ def _equity_svg(res: BacktestResult, width: int = 760, height: int = 260) -> str
     )
     return (
         f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" '
-        f'style="background:#0f172a;border-radius:12px;border:1px solid #1e293b">'
-        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#334155" />'
-        f'<polyline fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" points="{bm_pts}" />'
-        f'<polyline fill="none" stroke="#f97316" stroke-width="2.4" points="{eq_pts}" />'
+        f'style="background:#fffaf3;border-radius:12px;border:1px solid rgba(180,83,9,0.16)">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#d6ccc2" />'
+        f'<polyline fill="none" stroke="#78716c" stroke-width="1.8" stroke-dasharray="4 3" points="{bm_pts}" />'
+        f'<polyline fill="none" stroke="#c2410c" stroke-width="2.4" points="{eq_pts}" />'
         f"{y_ticks}"
-        f'<text x="{width - 170}" y="18" fill="#f97316" font-size="11" font-weight="600">— Strategy</text>'
-        f'<text x="{width - 90}" y="18" fill="#94a3b8" font-size="11" font-weight="600">--- Benchmark</text>'
+        f'<text x="{width - 170}" y="18" fill="#c2410c" font-size="11" font-weight="600">— Strategy</text>'
+        f'<text x="{width - 90}" y="18" fill="#78716c" font-size="11" font-weight="600">--- Benchmark</text>'
         f"</svg>"
     )
 
@@ -68,10 +68,10 @@ def _drawdown_svg(res: BacktestResult, width: int = 760, height: int = 160) -> s
     poly = f"{sx(0):.1f},{pad_t:.1f} " + " ".join(f"{sx(i):.1f},{sy(dds[i]):.1f}" for i in idxs) + f" {sx(n - 1):.1f},{pad_t:.1f}"
     return (
         f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" '
-        f'style="background:#0f172a;border-radius:12px;border:1px solid #1e293b">'
-        f'<polygon points="{poly}" fill="#ef4444" fill-opacity="0.32" stroke="#ef4444" stroke-width="1.5" />'
-        f'<text x="{pad_l - 8}" y="{pad_t + 4}" fill="#94a3b8" font-size="11" text-anchor="end">0.0%</text>'
-        f'<text x="{pad_l - 8}" y="{pad_t + ph:.1f}" fill="#ef4444" font-size="11" text-anchor="end">{min_dd:.1%}</text>'
+        f'style="background:#fffaf3;border-radius:12px;border:1px solid rgba(180,83,9,0.16)">'
+        f'<polygon points="{poly}" fill="#dc2626" fill-opacity="0.22" stroke="#dc2626" stroke-width="1.5" />'
+        f'<text x="{pad_l - 8}" y="{pad_t + 4}" fill="#78716c" font-size="11" text-anchor="end">0.0%</text>'
+        f'<text x="{pad_l - 8}" y="{pad_t + ph:.1f}" fill="#dc2626" font-size="11" text-anchor="end">{min_dd:.1%}</text>'
         f"</svg>"
     )
 
@@ -85,15 +85,15 @@ def generate_tearsheet_html(res: BacktestResult, output_path: str | Path | None 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Quant Backtest Tearsheet — {html.escape(res.strategy_name)}</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #020617; color: #e2e8f0; margin: 0; padding: 32px; }}
+    body {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(155deg, #fdfaf5 0%, #fff4e6 55%, #fae8d0 100%); color: #292524; margin: 0; padding: 32px; }}
     .wrap {{ max-width: 1060px; margin: 0 auto; }}
-    h1 {{ font-size: 1.85rem; margin: 0 0 6px; }}
-    .sub {{ color: #94a3b8; margin-bottom: 22px; }}
-    .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 18px; }}
+    h1 {{ font-size: 1.85rem; margin: 0 0 6px; color: #7c2d12; }}
+    .sub {{ color: #78716c; margin-bottom: 22px; }}
+    .card {{ background: rgba(255, 254, 251, 0.9); border: 1px solid rgba(180, 83, 9, 0.16); border-radius: 16px; padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 26px rgba(124, 45, 18, 0.06); }}
     .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }}
-    .kpi {{ background: #1e293b; border-radius: 10px; padding: 13px 15px; }}
-    .kpi span {{ display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; }}
-    .kpi strong {{ font-size: 1.15rem; color: #fb923c; }}
+    .kpi {{ background: #fff7ed; border: 1px solid rgba(234, 88, 12, 0.16); border-radius: 12px; padding: 13px 15px; }}
+    .kpi span {{ display: block; font-size: 0.78rem; color: #78716c; margin-bottom: 4px; }}
+    .kpi strong {{ font-size: 1.15rem; color: #c2410c; }}
   </style>
 </head>
 <body>
