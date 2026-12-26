@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-backtest-tearsheet"
+version = "1.0.0"
+description = "Event-driven quantitative strategy backtester with transaction costs, slippage, risk metrics, and standalone HTML tearsheets."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["quantitative-finance", "backtesting", "algorithmic-trading", "tearsheet", "sharpe-ratio", "drawdown"]
+
+[project.scripts]
+quant-backtest = "quant_backtest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,49 @@
+# Quant Backtest & Performance Tearsheet Engine
+
+[![CI](https://github.com/TurkeyKai/quant-backtest-tearsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/TurkeyKai/quant-backtest-tearsheet/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](LICENSE)
+
+A practical, zero-dependency Python **event-driven backtesting engine** and **institutional performance tearsheet generator** designed for clean, look-ahead-free quantitative strategy evaluation.
+
+Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics & Quantitative Finance).
+
+---
+
+## Key Capabilities
+
+- **Zero Look-Ahead Execution (`engine.py`)**: Signals computed at bar $t$ close are executed at bar $t+1$ open with configurable **commission (bps)**, **slippage (bps)**, and **rebalance threshold** to prevent over-trading.
+- **Built-in Practical Strategies (`strategies.py`)**:
+  - `DualMovingAverageStrategy` (fast/slow SMA trend crossover)
+  - `BollingerMeanReversion` (Z-score entry/exit mean reversion)
+  - `VolTargetTrendStrategy` (institutional CTA volatility-targeted trend following)
+- **Full Tearsheet Analytics (`metrics.py`)**: Total Return, CAGR, Annualized Volatility, Sharpe, Sortino, Calmar, Max Drawdown & Drawdown Duration, Win Rate, Profit Factor, CAPM Alpha & Beta, Information Ratio, and Daily Historical VaR/CVaR (95%).
+- **CSV Market Data Ready (`data.py`)**: Drop in any daily `Date,Open,High,Low,Close,Volume` CSV file (e.g., exported from Yahoo Finance / Bloomberg) or run the built-in Markov regime-switching simulator.
+- **Standalone HTML Tearsheet (`tearsheet.py`)**: Exports a dark-mode interactive tearsheet with SVG Equity Curve vs Benchmark and Underwater Drawdown charts (`docs/sample_tearsheet.html`).
+
+---
+
+## Quick Start
+
+```bash
+# Run built-in volatility-targeted trend strategy and export HTML tearsheet
+PYTHONPATH=src python3 -m quant_backtest --strategy vol_target_trend --days 756 --seed 42 --report docs/sample_tearsheet.html
+
+# Or backtest your own OHLCV CSV file
+PYTHONPATH=src python3 -m quant_backtest --csv path/to/SPY.csv --strategy dual_ma --report tearsheet.html
+```
+
+### Sample Verified Output
+
+```text
+=== VolTargetTrend(50d, 12%vol) (2023-01-03 -> 2025-11-25) ===
+Total Return: +26.00% | CAGR: +8.02% | Ann Vol: 9.72%
+Sharpe: 0.43 | Sortino: 0.66 | MaxDD: -16.47% (365d)
+Alpha: +0.19% | Beta: 0.37 | Trades: 220 | Costs: $3,949.03
+```
+
+## Running Tests
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
