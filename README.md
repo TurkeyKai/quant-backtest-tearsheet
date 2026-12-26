@@ -47,3 +47,20 @@ Alpha: +0.19% | Beta: 0.37 | Trades: 220 | Costs: $3,949.03
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Quantitative Backtesting? / 量化策略回测零基础入门指南**
+
+1. **Step 1 — Why "Next-Bar Open" Execution Matters (为什么必须“次日开盘成交”？)**  
+   A common beginner mistake is using today's closing price to both compute an indicator AND buy at that same close (**Look-Ahead Bias / 未来函数**). This engine computes signals after today's close and executes at **tomorrow's open** with real commission & slippage.
+2. **Step 2 — Compare Three Classic Strategies (对比三大经典实战策略)**  
+   Try `--strategy dual_ma`, `--strategy bollinger`, and `--strategy vol_target_trend` to see how trend-following vs. mean-reversion behave across bull, crisis, and sideways regimes.
+3. **Step 3 — Inspect Your Warm-Toned Tearsheet (查看你的专属绩效诊断报告)**  
+   ```bash
+   PYTHONPATH=src python3 -m quant_backtest --strategy vol_target_trend --days 756 --report docs/sample_tearsheet.html
+   ```
+   Open `docs/sample_tearsheet.html` in any browser to inspect your Equity Curve vs. Buy-and-Hold and Underwater Drawdown chart.
