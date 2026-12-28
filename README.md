@@ -19,7 +19,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
   - `VolTargetTrendStrategy` (institutional CTA volatility-targeted trend following)
 - **Full Tearsheet Analytics (`metrics.py`)**: Total Return, CAGR, Annualized Volatility, Sharpe, Sortino, Calmar, Max Drawdown & Drawdown Duration, Win Rate, Profit Factor, CAPM Alpha & Beta, Information Ratio, and Daily Historical VaR/CVaR (95%).
 - **CSV Market Data Ready (`data.py`)**: Drop in any daily `Date,Open,High,Low,Close,Volume` CSV file (e.g., exported from Yahoo Finance / Bloomberg) or run the built-in Markov regime-switching simulator.
-- **Standalone HTML Tearsheet (`tearsheet.py`)**: Exports a dark-mode interactive tearsheet with SVG Equity Curve vs Benchmark and Underwater Drawdown charts (`docs/sample_tearsheet.html`).
+- **Standalone HTML Tearsheet (`tearsheet.py`)**: Exports a warm editorial interactive tearsheet with SVG Equity Curve vs Benchmark and Underwater Drawdown charts (`docs/sample_tearsheet.html`).
 
 ---
 
