@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ from quant_backtest import (
 
 
 class TestQuantBacktest(unittest.TestCase):
-    def test_backtest_strategies_and_no_lookahead(self) -> None:
+    def test_all_built_in_strategies_produce_valid_equity_curves(self) -> None:
         bars = generate_regime_switching_bars(n_days=400, seed=42)
         engine = BacktestEngine(BacktestConfig(initial_capital=100_000.0))
 
@@ -34,8 +35,22 @@ class TestQuantBacktest(unittest.TestCase):
             self.assertGreater(res.equity_curve[-1], 0.0)
             self.assertLessEqual(res.metrics.max_drawdown, 0.0)
             self.assertGreaterEqual(res.total_costs, 0.0)
+            self.assertTrue(math.isfinite(res.metrics.sharpe_ratio))
 
-    def test_csv_loader_and_tearsheet_html(self) -> None:
+    def test_higher_commission_and_slippage_reduces_final_equity(self) -> None:
+        bars = generate_regime_switching_bars(n_days=350, seed=19)
+        strat = DualMovingAverageStrategy(10, 30)
+        low_cost = BacktestEngine(BacktestConfig(initial_capital=100_000.0, commission_bps=0.0, slippage_bps=0.0)).run(bars, strat)
+        high_cost = BacktestEngine(BacktestConfig(initial_capital=100_000.0, commission_bps=25.0, slippage_bps=15.0)).run(bars, strat)
+        self.assertGreater(high_cost.total_costs, low_cost.total_costs)
+        self.assertGreater(low_cost.equity_curve[-1], high_cost.equity_curve[-1])
+
+    def test_reproducibility_with_same_seed(self) -> None:
+        b1 = generate_regime_switching_bars(n_days=150, seed=99)
+        b2 = generate_regime_switching_bars(n_days=150, seed=99)
+        self.assertEqual(b1, b2)
+
+    def test_csv_loader_parses_ohlcv_bars_accurately(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             csv_path = Path(tmp) / "prices.csv"
             csv_path.write_text(
@@ -48,9 +63,19 @@ class TestQuantBacktest(unittest.TestCase):
             loaded = load_csv_bars(csv_path)
             self.assertEqual(len(loaded), 3)
             self.assertEqual(loaded[0], Bar("2025-01-02", 100.0, 102.0, 99.0, 101.0, 1000.0))
+            self.assertEqual(loaded[-1].close, 105.0)
 
-            bars = generate_regime_switching_bars(n_days=300, seed=7)
-            res = BacktestEngine().run(bars, VolTargetTrendStrategy())
+    def test_initial_capital_scaling_preserves_return_percentage(self) -> None:
+        bars = generate_regime_switching_bars(n_days=250, seed=7)
+        strat = VolTargetTrendStrategy()
+        r1 = BacktestEngine(BacktestConfig(initial_capital=50_000.0)).run(bars, strat)
+        r2 = BacktestEngine(BacktestConfig(initial_capital=250_000.0)).run(bars, strat)
+        self.assertAlmostEqual(r1.metrics.total_return, r2.metrics.total_return, places=5)
+
+    def test_warm_svg_tearsheet_html_generation(self) -> None:
+        bars = generate_regime_switching_bars(n_days=300, seed=7)
+        res = BacktestEngine().run(bars, VolTargetTrendStrategy())
+        with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "tearsheet.html"
             doc = generate_tearsheet_html(res, output_path=out)
             self.assertTrue(out.exists())
