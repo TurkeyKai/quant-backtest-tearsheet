@@ -82,6 +82,21 @@ class TestQuantBacktest(unittest.TestCase):
             self.assertIn("<svg", doc)
             self.assertIn("Strategy Performance Tearsheet", doc)
 
+    def test_zero_lookahead_and_flat_market_invariance(self) -> None:
+        flat_bars = [Bar(f"2025-01-{d:02d}", 100.0, 100.0, 100.0, 100.0, 1000.0) for d in range(1, 32)]
+        res_flat = BacktestEngine(BacktestConfig(initial_capital=100_000.0, commission_bps=0.0, slippage_bps=0.0)).run(
+            flat_bars, DualMovingAverageStrategy(5, 15)
+        )
+        self.assertAlmostEqual(res_flat.metrics.total_return, 0.0, places=8)
+        self.assertAlmostEqual(res_flat.metrics.max_drawdown, 0.0, places=8)
+
+        # Perturbing the final bar must not alter any earlier day's equity curve (zero look-ahead)
+        bars_a = generate_regime_switching_bars(n_days=120, seed=17)
+        bars_b = bars_a[:-1] + [Bar(bars_a[-1].date, bars_a[-1].open, bars_a[-1].high * 1.5, bars_a[-1].low, bars_a[-1].close * 1.5, bars_a[-1].volume)]
+        r_a = BacktestEngine().run(bars_a, DualMovingAverageStrategy(10, 30))
+        r_b = BacktestEngine().run(bars_b, DualMovingAverageStrategy(10, 30))
+        self.assertEqual(r_a.equity_curve[:-1], r_b.equity_curve[:-1])
+
 
 if __name__ == "__main__":
     unittest.main()
