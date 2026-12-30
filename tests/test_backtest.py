@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import io
+import json
 import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from quant_backtest import (
     BacktestConfig,
@@ -14,10 +17,13 @@ from quant_backtest import (
     BollingerMeanReversion,
     DualMovingAverageStrategy,
     VolTargetTrendStrategy,
+    build_tearsheet_prompt,
     generate_regime_switching_bars,
     generate_tearsheet_html,
+    generate_tearsheet_review,
     load_csv_bars,
 )
+from quant_backtest.cli import main as cli_main
 
 
 class TestQuantBacktest(unittest.TestCase):
@@ -96,6 +102,40 @@ class TestQuantBacktest(unittest.TestCase):
         r_a = BacktestEngine().run(bars_a, DualMovingAverageStrategy(10, 30))
         r_b = BacktestEngine().run(bars_b, DualMovingAverageStrategy(10, 30))
         self.assertEqual(r_a.equity_curve[:-1], r_b.equity_curve[:-1])
+
+    def test_lm_studio_tearsheet_review_live_mock(self) -> None:
+        bars = generate_regime_switching_bars(n_days=300, seed=42)
+        res = BacktestEngine().run(bars, VolTargetTrendStrategy())
+        prompt = build_tearsheet_prompt(res)
+        self.assertIn("CAPM Alpha", prompt)
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps(
+            {
+                "model": "qwen2.5-7b-instruct",
+                "choices": [{"message": {"content": "- Stress slippage by 2x and run walk-forward validation."}}],
+            }
+        ).encode("utf-8")
+        fake_resp.__enter__.return_value = fake_resp
+        with patch("urllib.request.urlopen", return_value=fake_resp):
+            memo = generate_tearsheet_review(res, model="qwen2.5-7b-instruct")
+        self.assertEqual(memo.source, "lm_studio")
+        self.assertEqual(memo.model, "qwen2.5-7b-instruct")
+        self.assertIn("walk-forward", memo.memo_markdown)
+
+    def test_lm_studio_tearsheet_review_offline_fallback(self) -> None:
+        bars = generate_regime_switching_bars(n_days=300, seed=42)
+        res = BacktestEngine().run(bars, VolTargetTrendStrategy())
+        with patch("urllib.request.urlopen", side_effect=OSError("connection refused")):
+            memo = generate_tearsheet_review(res)
+        self.assertEqual(memo.source, "offline_fallback")
+        self.assertIn("PM Backtest Tearsheet Review", memo.memo_markdown)
+
+    def test_cli_with_lm_studio_flag_fallback(self) -> None:
+        buf = io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")), patch("sys.stdout", buf):
+            rc = cli_main(["--days", "250", "--lm-studio"])
+        self.assertEqual(rc, 0)
+        self.assertIn("PM Tearsheet Review [offline_fallback", buf.getvalue())
 
 
 if __name__ == "__main__":
