@@ -19,6 +19,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
   - `VolTargetTrendStrategy` (institutional CTA volatility-targeted trend following)
 - **Full Tearsheet Analytics (`metrics.py`)**: Total Return, CAGR, Annualized Volatility, Sharpe, Sortino, Calmar, Max Drawdown & Drawdown Duration, Win Rate, Profit Factor, CAPM Alpha & Beta, Information Ratio, and Daily Historical VaR/CVaR (95%).
 - **CSV Market Data Ready (`data.py`)**: Drop in any daily `Date,Open,High,Low,Close,Volume` CSV file (e.g., exported from Yahoo Finance / Bloomberg) or run the built-in Markov regime-switching simulator.
+- **Local LM Studio PM Tearsheet Review (`lm_studio.py`)**: Zero-dependency `urllib.request` client for `http://localhost:1234/v1` diagnosing Sharpe, drawdown duration, beta exposure, and cost drag with automatic offline fallback.
 - **Standalone HTML Tearsheet (`tearsheet.py`)**: Exports a warm editorial interactive tearsheet with SVG Equity Curve vs Benchmark and Underwater Drawdown charts (`docs/sample_tearsheet.html`).
 
 ---
@@ -28,6 +29,9 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
 ```bash
 # Run built-in volatility-targeted trend strategy and export HTML tearsheet
 PYTHONPATH=src python3 -m quant_backtest --strategy vol_target_trend --days 756 --seed 42 --report docs/sample_tearsheet.html
+
+# Generate local LM Studio PM Tearsheet Review (auto offline fallback)
+PYTHONPATH=src python3 -m quant_backtest --strategy vol_target_trend --days 756 --lm-studio
 
 # Or backtest your own OHLCV CSV file
 PYTHONPATH=src python3 -m quant_backtest --csv path/to/SPY.csv --strategy dual_ma --report tearsheet.html
