@@ -2,6 +2,7 @@
 
 from .data import Bar, generate_regime_switching_bars, load_csv_bars
 from .engine import BacktestConfig, BacktestEngine, BacktestResult, TradeRecord
+from .lm_studio import TearsheetReviewMemo, build_tearsheet_prompt, generate_tearsheet_review
 from .metrics import PerformanceMetrics, compute_performance_metrics
 from .strategies import (
     BollingerMeanReversion,
@@ -25,5 +26,8 @@ __all__ = [
     "TradeRecord",
     "PerformanceMetrics",
     "compute_performance_metrics",
+    "TearsheetReviewMemo",
+    "build_tearsheet_prompt",
+    "generate_tearsheet_review",
     "generate_tearsheet_html",
 ]
